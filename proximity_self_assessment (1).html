@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Background Self-Assessment</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 2.5rem 1rem 5rem;
+  }
+
+  .page { max-width: 640px; margin: 0 auto; }
+
+  header { margin-bottom: 2.5rem; }
+  header h1 { font-size: 1.5rem; font-weight: 700; color: #1a1a1a; margin-bottom: 0.5rem; line-height: 1.25; }
+  header p { font-size: 0.9375rem; color: #555; line-height: 1.6; }
+  header p + p { margin-top: 0.5rem; }
+
+  .progress-wrap { margin-bottom: 2rem; }
+  .progress-label { font-size: 0.8125rem; color: #999; margin-bottom: 0.5rem; }
+  .progress-track { height: 4px; background: #e0ddd6; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #2E5FA3; border-radius: 99px; transition: width 0.3s ease; }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .q-text {
+    font-size: 1.0625rem; font-weight: 600; color: #1a1a1a;
+    line-height: 1.45; margin-bottom: 1.25rem;
+  }
+
+  .why { font-size: 0.8125rem; color: #888; margin-bottom: 1.25rem; line-height: 1.5; font-style: italic; }
+
+  .def-note {
+    background: #f0f5fb; border-left: 3px solid #2E5FA3; border-radius: 0 6px 6px 0;
+    padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.8125rem; color: #333; line-height: 1.55;
+  }
+  .def-note strong { color: #1a3a6e; }
+
+  .options { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+
+  .opt-btn {
+    display: flex; align-items: flex-start; gap: 0.875rem;
+    padding: 1rem 1.125rem;
+    background: #fff; border: 1px solid #e0ddd6; border-radius: 10px;
+    cursor: pointer; text-align: left; font-size: 0.9375rem; color: #333;
+    line-height: 1.45; font-family: inherit;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover { border-color: #2E5FA3; background: #f4f8fd; }
+  .opt-btn.selected { border-color: #2E5FA3; background: #e8f0fb; color: #1a3a6e; }
+
+  .opt-marker {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid #ccc; flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover .opt-marker { border-color: #2E5FA3; }
+  .opt-btn.selected .opt-marker { border-color: #2E5FA3; background: #2E5FA3; }
+  .opt-btn.selected .opt-marker::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; display: block; }
+
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .btn-back { background: none; border: 1px solid #ccc; border-radius: 8px; padding: 0.625rem 1.25rem; font-size: 0.9375rem; color: #666; cursor: pointer; font-family: inherit; transition: border-color 0.12s, color 0.12s; }
+  .btn-back:hover { border-color: #555; color: #1a1a1a; }
+  .btn-next { background: #2E5FA3; border: none; border-radius: 8px; padding: 0.625rem 1.5rem; font-size: 0.9375rem; color: #fff; cursor: pointer; font-family: inherit; opacity: 0.4; pointer-events: none; transition: opacity 0.15s, background 0.12s; }
+  .btn-next.ready { opacity: 1; pointer-events: auto; }
+  .btn-next.ready:hover { background: #1d4a85; }
+
+  .result-wrap { display: none; }
+  .result-wrap.show { display: block; }
+
+  .result-card {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    border: 1.5px solid #e0ddd6; margin-bottom: 1.25rem;
+  }
+  .result-header { padding: 1.5rem 1.75rem; display: flex; align-items: center; gap: 1.125rem; }
+  .tier-circle {
+    width: 60px; height: 60px; border-radius: 50%; flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; line-height: 1;
+  }
+  .tier-circle span:first-child { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .tier-circle span:last-child { font-size: 1.75rem; }
+  .result-title { font-size: 1.1875rem; font-weight: 700; color: #1a1a1a; margin-bottom: 2px; }
+  .result-desc-label { font-size: 0.75rem; color: #999; }
+  .result-body { padding: 0 1.75rem 1.5rem; border-top: 1px solid #f0ede6; }
+  .result-body p { font-size: 0.9375rem; color: #444; line-height: 1.65; padding-top: 1.25rem; }
+
+  .btn-submit {
+    width: 100%; padding: 0.875rem;
+    background: #2E5FA3; border: none; border-radius: 10px;
+    font-size: 1rem; font-weight: 600; color: #fff;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.12s;
+    margin-bottom: 0.75rem;
+  }
+  .btn-submit:hover { background: #1d4a85; }
+  .btn-edit { display: block; width: 100%; text-align: center; background: none; border: none; font-size: 0.875rem; color: #2E5FA3; cursor: pointer; font-family: inherit; text-decoration: underline; }
+
+  .submitted-wrap { display: none; text-align: center; padding: 2rem 0; }
+  .submitted-wrap.show { display: block; }
+  .submitted-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .submitted-wrap h2 { font-size: 1.25rem; font-weight: 700; color: #1a1a1a; margin-bottom: 0.5rem; }
+  .submitted-wrap p { font-size: 0.9375rem; color: #666; line-height: 1.6; }
+
+  .t1 { background: #D85A30; }
+  .t2 { background: #993C1D; }
+  .t3 { background: #BA7517; }
+  .t4 { background: #185FA5; }
+  .t5 { background: #2E8BB0; }
+  .t6 { background: #3B6D11; }
+
+  @media (max-width: 480px) {
+    body { padding: 1.5rem 1rem 4rem; }
+    .result-header { padding: 1.25rem; }
+    .result-body { padding: 0 1.25rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Tell us about your background</h1>
+    <p>These questions help us understand your relationship to agricultural production. There are no right or wrong answers — we use this information to better understand who is participating in our programs.</p>
+  </header>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-label" id="progressLabel">Step 1 of 3</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+  </div>
+
+  <!-- Step 1: Labor -->
+  <div class="step active" id="step-labor">
+    <div class="q-text">Do I perform or directly oversee the physical work of agricultural production?</div>
+    <div class="def-note"><strong>Production operation</strong> means a farm, ranch, nursery, or other place where food or fiber is grown or raised. Answer this question regardless of where your income comes from — including if you hold an off-farm job.</div>
+    <div class="why">This is about the work itself: planting, harvesting, livestock care, irrigation management, and similar day-to-day decisions and tasks.</div>
+    <div class="options" id="laborOptions">
+      <button class="opt-btn" onclick="selectOpt('labor','yes',this)">
+        <span class="opt-marker"></span>
+        <span>Yes — I do this work myself, or I directly oversee others who do it, even if I also have another job</span>
+      </button>
+      <button class="opt-btn" onclick="selectOpt('labor','no',this)">
+        <span class="opt-marker"></span>
+        <span>No — I do not perform or directly oversee the physical work of production</span>
+      </button>
+    </div>
+    <div class="nav">
+      <span></span>
+      <button class="btn-next" id="laborNext" onclick="handleLaborNext()">Next</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Income source (shown only if labor = no) -->
+  <div class="step" id="step-income">
+    <div class="q-text">My primary source of earned income is best described as:</div>
+    <div class="why">This helps us understand your economic relationship to agriculture.</div>
+    <div class="options" id="incomeOptions">
+      <button class="opt-btn" onclick="selectOpt('income','ag',this)">
+        <span class="opt-marker"></span>
+        <span>Income from a production operation — through ownership, investment, or a lease arrangement</span>
+      </button>
+      <button class="opt-btn" onclick="selectOpt('income','embedded',this)">
+        <span class="opt-marker"></span>
+        <span>A salary or wages from an agricultural company, production operation, or co-op — in a business support role (administration, finance, HR, IT, logistics, etc.)</span>
+      </button>
+      <button class="opt-btn" onclick="selectOpt('income','serves',this)">
+        <span class="opt-marker"></span>
+        <span>A business or organization that works with agricultural producers — such as sales, insurance, consulting, lending, extension, research, or government programs</span>
+      </button>
+      <button class="opt-btn" onclick="selectOpt('income','adjacent',this)">
+        <span class="opt-marker"></span>
+        <span>A business connected to agriculture but not directly serving producers — such as real estate, food brokerage, commodity trading, or rural financial services</span>
+      </button>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goToStep('labor')">Back</button>
+      <button class="btn-next" id="incomeNext" onclick="handleIncomeNext()">Next</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Directness (shown only if income = serves) -->
+  <div class="step" id="step-directness">
+    <div class="q-text">My work affects agricultural production most in the following way:</div>
+    <div class="why">This helps us understand how closely your work connects to what happens on individual production operations.</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt('directness','direct',this)">
+        <span class="opt-marker"></span>
+        <span>My work directly shapes what happens on specific production operations — for example, through products I sell, services I provide on-site, or coverage I structure for a specific operation</span>
+      </button>
+      <button class="opt-btn" onclick="selectOpt('directness','indirect',this)">
+        <span class="opt-marker"></span>
+        <span>My work supports agriculture more broadly — through financing, education, research, policy, or programs that benefit producers across many operations over time</span>
+      </button>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goToStep('income')">Back</button>
+      <button class="btn-next" id="directnessNext" onclick="showResult()">See my result</button>
+    </div>
+  </div>
+
+  <!-- Result & submit -->
+  <div class="result-wrap" id="resultWrap">
+    <div id="resultCard"></div>
+    <button class="btn-submit" onclick="submitAssessment()">Submit my response</button>
+    <button class="btn-edit" onclick="editResponses()">Edit my answers</button>
+  </div>
+
+  <!-- Submitted -->
+  <div class="submitted-wrap" id="submittedWrap">
+    <div class="submitted-icon">✓</div>
+    <h2>Response submitted</h2>
+    <p>Thank you. Your background information has been recorded.<br>If you have any questions, please reach out to program staff.</p>
+  </div>
+
+</div>
+
+<script>
+const answers = { labor: null, income: null, directness: null };
+
+const TIERS = {
+  1: {
+    label: "Production worker",
+    colorClass: "t1",
+    desc: "You perform or directly oversee the physical work of agricultural production. This is true whether production is your sole livelihood or whether you also hold another job to support yourself financially. Your day-to-day work is in or directly overseeing the production process — whether in the field, on the ranch, or managing the operational decisions that keep a production operation running."
+  },
+  2: {
+    label: "Embedded support",
+    colorClass: "t2",
+    desc: "You work within an agricultural organization in a business support capacity. While you are part of the agricultural enterprise, your role focuses on the functions that keep the organization running — administration, finance, human resources, technology, or logistics — rather than production itself."
+  },
+  3: {
+    label: "Production enterprise (non-labor)",
+    colorClass: "t3",
+    desc: "Your income or ownership stake is connected to agricultural production through ownership, investment, or a lease arrangement, but you are not involved in the day-to-day work of that production. You have a financial stake in agriculture without an operational one."
+  },
+  4: {
+    label: "Direct production services",
+    colorClass: "t4",
+    desc: "You work for an organization that serves agricultural producers, and your work has a direct effect on what happens on specific production operations. The products you sell, the services you provide, or the coverage you structure shape individual production outcomes in a given season."
+  },
+  5: {
+    label: "Indirect production support",
+    colorClass: "t5",
+    desc: "You work for an organization that supports agriculture, but your work operates at a broader level — shaping practices, building capacity, providing financing, or influencing policy across many operations over time."
+  },
+  6: {
+    label: "Agriculture-adjacent",
+    colorClass: "t6",
+    desc: "Your work exists within or alongside the food and land system, but is not directly tied to the production side of agriculture. You may work with agricultural outputs, land, or commodities, but your role would continue largely unchanged even if the production side shifted significantly."
+  },
+};
+
+function computeTier() {
+  if (answers.labor === "yes") return 1;
+  if (answers.income === "embedded") return 2;
+  if (answers.income === "ag") return 3;
+  if (answers.income === "serves") return answers.directness === "direct" ? 4 : 5;
+  if (answers.income === "adjacent") return 6;
+  return null;
+}
+
+const TOTAL_STEPS = 3;
+
+function setProgress(stepName) {
+  const map = { labor: 1, income: 2, directness: 3 };
+  const n = map[stepName] || 1;
+  document.getElementById("progressLabel").textContent = `Step ${n} of ${TOTAL_STEPS}`;
+  document.getElementById("progressFill").style.width = ((n / TOTAL_STEPS) * 100) + "%";
+}
+
+function hideAllSteps() {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById("resultWrap").classList.remove('show');
+}
+
+function goToStep(name) {
+  hideAllSteps();
+  document.getElementById("progressWrap").style.display = "block";
+  const el = document.getElementById("step-" + name);
+  if (el) { el.classList.add('active'); setProgress(name); }
+}
+
+function handleLaborNext() {
+  if (!answers.labor) return;
+  if (answers.labor === 'yes') { showResult(); }
+  else { goToStep('income'); }
+}
+
+function handleIncomeNext() {
+  if (!answers.income) return;
+  if (answers.income === 'serves') goToStep('directness');
+  else showResult();
+}
+
+function selectOpt(field, val, btn) {
+  answers[field] = val;
+  const parent = btn.closest('.options') || btn.closest('.step');
+  parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  if (field === 'labor') document.getElementById('laborNext').classList.add('ready');
+  if (field === 'income') document.getElementById('incomeNext').classList.add('ready');
+  if (field === 'directness') document.getElementById('directnessNext').classList.add('ready');
+}
+
+function showResult() {
+  hideAllSteps();
+  document.getElementById("progressWrap").style.display = "none";
+
+  const tier = computeTier();
+  const t = TIERS[tier];
+
+  document.getElementById("resultCard").innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <div class="tier-circle ${t.colorClass}">
+          <span>Tier</span><span>${tier}</span>
+        </div>
+        <div>
+          <div class="result-title">${t.label}</div>
+          <div class="result-desc-label">Your proximity category</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <p>${t.desc}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("resultWrap").classList.add('show');
+}
+
+function editResponses() {
+  goToStep('labor');
+}
+
+function submitAssessment() {
+  const tier = computeTier();
+
+  const payload = {
+    productionLabor: answers.labor,
+    incomeSource: answers.income || null,
+    serviceDirectness: answers.directness || null,
+    proximityTier: tier,
+    tierLabel: TIERS[tier].label,
+    submittedAt: new Date().toISOString(),
+  };
+
+  console.log("Submission payload:", payload);
+
+  // -------------------------------------------------------
+  // TO CONNECT THIS FORM: replace the block below with your
+  // actual form handler, API endpoint, or database call.
+  //
+  // Example using fetch:
+  //   fetch("https://your-endpoint.com/submit", {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify(payload)
+  //   });
+  //
+  // The full payload object is defined above. If you reintroduce
+  // a contact/identity step elsewhere in your enrollment flow,
+  // merge that data with this payload before submitting.
+  // -------------------------------------------------------
+
+  document.getElementById("resultWrap").classList.remove('show');
+  document.getElementById("submittedWrap").classList.add('show');
+}
+</script>
+</body>
+</html>
